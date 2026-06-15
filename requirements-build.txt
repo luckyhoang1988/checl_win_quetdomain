@@ -1,0 +1,3 @@
+# Chỉ cần khi build bộ cài (build.ps1) — không vào bundle runtime
+pyinstaller
+pillow

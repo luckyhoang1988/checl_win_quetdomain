@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WiX 3.14 - goi MSI cho PFVN Check Win, phuc vu deploy tu dong qua GPO Software Installation
+  (GPO chi nhan MSI, khong nhan exe Inno Setup). Dung WiX 3 (MS-RL, mien phi) - KHONG dung
+  WiX v5+ vi doi phi OSMF cho to chuc.
+  Build: .\build_msi.ps1 (heat harvest dist\PFVN_CheckWin -> candle -> light).
+  - Version truyen tu ngoai: -dAppVersion=x.y.z (build_msi.ps1 doc tu checkwin.iss).
+  - UpgradeCode CO DINH - dung doi: MSI version moi se tu go ban cu (MajorUpgrade).
+  - Cai per-machine vao Program Files, khong UI (GPO chay msiexec /qn duoi SYSTEM).
+  - ComponentGroup "AppFiles" do heat.exe sinh ra (harvest.wxs) luc build.
+  - Giu ASCII-only nhu cac file build khac.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="PFVN Check Win"
+           Language="1033"
+           Version="$(var.AppVersion)"
+           Manufacturer="PFVN IT"
+           UpgradeCode="96B0EC97-A703-40FC-A7EC-5AA19CC90DF5">
+
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Description="PFVN Check Win - Windows Health and Repair Tool" />
+
+    <!-- Ban moi tu go ban cu; cho phep cai de cung version (sua loi build) -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Da cai ban moi hon. Go ban cu truoc khi ha cap." />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="PFVN Check Win" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+
+    <!-- Shortcut Start Menu cho moi user (per-machine).
+         KeyPath HKLM -> light bao ICE43 (warning, khong chan build) - chap nhan duoc
+         vi day la may cong ty, cai per-machine. -->
+    <DirectoryRef Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="7AA29222-19C1-4209-9BFD-DB7C14DD3B6D">
+        <Shortcut Id="AppStartMenuShortcut"
+                  Name="PFVN Check Win"
+                  Description="Kiem tra suc khoe va sua loi Windows"
+                  Target="[INSTALLFOLDER]PFVN_CheckWin.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKLM" Key="Software\PFVN\CheckWin"
+                       Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="MainFeature" Title="PFVN Check Win" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+  </Product>
+</Wix>
